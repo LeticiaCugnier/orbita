@@ -163,4 +163,4 @@
 - [x] Atualizar paleta de cores Light com as cores fornecidas
 - [x] Atualizar cores no NotificationBell
 - [x] Atualizar cores de status no BudgetsManagement
-- [ ] Aplicar paleta de cores em todas as páginas (BudgetsManagement, ContractsManagement, etc)
+- [x] Aplicar paleta de cores em todas as páginas (BudgetsManagement, ContractsManagement, etc)

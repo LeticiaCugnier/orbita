@@ -127,7 +127,7 @@ export default function NotificationBell() {
           <Bell className="h-4 w-4 text-muted-foreground" />
           {unreadCount > 0 && (
             <Badge
-              className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-red-500 hover:bg-red-600"
+              className="absolute -top-2 -right-2 h-5 w-5 flex items-center justify-center p-0 text-xs bg-destructive hover:bg-destructive/90 text-destructive-foreground"
               variant="default"
             >
               {unreadCount > 9 ? "9+" : unreadCount}
@@ -154,13 +154,13 @@ export default function NotificationBell() {
         {unreadCount > 0 && (
           <div className="px-4 py-2 space-y-1 border-b">
             {pendingApprovals > 0 && (
-              <div className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
+              <div className="flex items-center gap-2 text-sm text-primary">
                 <Check className="w-3 h-3" />
                 <span>{pendingApprovals} aprovação(ões) pendente(s)</span>
               </div>
             )}
             {upcomingDeadlines > 0 && (
-              <div className="flex items-center gap-2 text-sm text-orange-600 dark:text-orange-400">
+              <div className="flex items-center gap-2 text-sm text-secondary-foreground">
                 <Clock className="w-3 h-3" />
                 <span>{upcomingDeadlines} prazo(s) próximo(s)</span>
               </div>

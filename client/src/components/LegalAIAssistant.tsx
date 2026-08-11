@@ -92,11 +92,11 @@ export default function LegalAIAssistant({ contractContent = "", onSuggestionApp
   const getRiskIcon = (level?: string) => {
     switch (level) {
       case "high":
-        return <AlertTriangle className="w-4 h-4 text-red-500" />;
+        return <AlertTriangle className="w-4 h-4 text-destructive" />;
       case "medium":
-        return <AlertCircle className="w-4 h-4 text-yellow-500" />;
+        return <AlertCircle className="w-4 h-4 text-secondary-foreground" />;
       case "low":
-        return <CheckCircle className="w-4 h-4 text-green-500" />;
+        return <CheckCircle className="w-4 h-4 text-primary" />;
       default:
         return null;
     }
@@ -105,13 +105,13 @@ export default function LegalAIAssistant({ contractContent = "", onSuggestionApp
   const getRiskBadgeColor = (level?: string) => {
     switch (level) {
       case "high":
-        return "bg-red-500";
+        return "bg-destructive";
       case "medium":
-        return "bg-yellow-500";
+        return "bg-secondary";
       case "low":
-        return "bg-green-500";
+        return "bg-primary";
       default:
-        return "bg-gray-500";
+        return "bg-muted";
     }
   };
 
@@ -126,7 +126,7 @@ export default function LegalAIAssistant({ contractContent = "", onSuggestionApp
       <DialogContent className="max-w-2xl h-[600px] flex flex-col">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-blue-600" />
+            <Sparkles className="w-5 h-5 text-accent-foreground" />
             Assistente Jurídico com IA
           </DialogTitle>
         </DialogHeader>
@@ -141,7 +141,7 @@ export default function LegalAIAssistant({ contractContent = "", onSuggestionApp
                 <div
                   className={`max-w-xs lg:max-w-md xl:max-w-lg px-4 py-3 rounded-lg ${
                     message.role === "user"
-                      ? "bg-blue-600 text-white rounded-br-none"
+                      ? "bg-accent text-accent-foreground rounded-br-none"
                       : "bg-background border border-border rounded-bl-none"
                   }`}
                 >
