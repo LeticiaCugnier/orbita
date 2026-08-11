@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Spinner } from "@/components/ui/spinner";
 import { ChevronRight, ChevronLeft, Sparkles, CheckCircle2 } from "lucide-react";
 import { trpc } from "@/lib/trpc";
+import { toast } from "sonner";
 import { useLocation } from "wouter";
 
 interface BriefingFormData {
@@ -101,18 +102,8 @@ export default function BriefingCreator({ projectId }: { projectId: number }) {
     }
   };
   const handleDownloadPDF = () => {
-    const doc = new jsPDF();
-
-    doc.setFont("helvetica");
-    doc.setFontSize(16);
-    doc.text("Briefing do Projeto", 20, 20);
-
-    doc.setFontSize(11);
-
-    const lines = doc.splitTextToSize(generatedContent, 170);
-    doc.text(lines, 20, 35);
-
-    doc.save("briefing-orbita.pdf");
+    window.print();
+    toast.success("Documento pronto para impressão/PDF!");
   };
   const generateBriefingContent = (data: BriefingFormData): string => {
     return `

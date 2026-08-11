@@ -1,6 +1,5 @@
 import { Moon, Sun, Mail, Lock, EyeOff } from "lucide-react";
-import logo from "../imgs/logo.png";
-import bg from "../imgs/fundo.png";
+const logo = "/manus-storage/ChatGPTImage17dejun.de2026,10_11_24_4928288f.png";
 import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Login() {
@@ -15,10 +14,8 @@ export default function Login() {
           : "bg-white text-slate-900"}
   `}
       style={{
-        backgroundImage: `url(${bg})`,
         backgroundSize: "cover",
         backgroundPosition: "center center",
-        backgroundRepeat: "no-repeat",
       }}
     >
       {/* Overlay */}
