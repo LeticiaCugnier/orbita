@@ -1,4 +1,5 @@
 import type { CookieOptions, Request } from "express";
+import { ENV } from "./env";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1"]);
 
@@ -42,7 +43,8 @@ export function getSessionCookieOptions(
   return {
     httpOnly: true,
     path: "/",
-    sameSite: "none",
-    secure: isSecureRequest(req),
+    // Login próprio é same-origin: lax. Manus pode ser cross-site: none.
+    sameSite: ENV.authMode === "email" ? "lax" : "none",
+    secure: ENV.isProduction || isSecureRequest(req),
   };
 }

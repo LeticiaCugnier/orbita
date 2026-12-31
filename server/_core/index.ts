@@ -4,6 +4,8 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { registerOAuthRoutes } from "./oauth";
+import { registerEmailAuthRoutes } from "./emailAuth";
+import { ENV } from "./env";
 import { registerStorageProxy } from "./storageProxy";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -30,12 +32,23 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 
 async function startServer() {
   const app = express();
+  // Render (e outros proxies) terminam o TLS: confiar no X-Forwarded-Proto
+  // para o cookie de sessão sair como secure em produção.
+  app.set("trust proxy", 1);
   const server = createServer(app);
   // Configure body parser with larger size limit for file uploads
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
+  if (ENV.authMode === "email") {
+    registerEmailAuthRoutes(app);
+    console.log(
+      ENV.localMode
+        ? "[Auth] Login e-mail/senha ativo (modo local SQLite)"
+        : "[Auth] Login e-mail/senha ativo (MySQL via DATABASE_URL)"
+    );
+  }
   // tRPC API
   app.use(
     "/api/trpc",
