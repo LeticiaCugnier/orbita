@@ -109,9 +109,17 @@ export default function Landing() {
         <circle cx="400" cy="400" r="95" fill="rgba(142, 232, 203, 0.02)" stroke="rgba(142, 232, 203, 0.3)" strokeWidth="1" />
 
         {/* Logo */}
+        <image
+          href="/logo-orbita.webp"
+          x="340"
+          y="285"
+          width="120"
+          height="70"
+          preserveAspectRatio="xMidYMid meet"
+        />
         <text
           x="400"
-          y="380"
+          y="390"
           textAnchor="middle"
           fill="#8EE8CB"
           fontSize="48"

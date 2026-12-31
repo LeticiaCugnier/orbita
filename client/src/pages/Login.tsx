@@ -1,7 +1,7 @@
 import { Moon, Sun, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useState } from "react";
 import { IS_LOCAL_MODE, getLoginUrl } from "@/const";
-const logo = "/manus-storage/ChatGPTImage17dejun.de2026,10_11_24_4928288f.png";
+const logo = "/logo-orbita.webp";
 import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Login() {
