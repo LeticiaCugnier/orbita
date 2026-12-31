@@ -13,7 +13,6 @@ import BriefingCreator from "./pages/BriefingCreator";
 import ContractsManagement from "./pages/ContractsManagement";
 import ClientArea from "./pages/ClientArea";
 import BudgetsManagement from "./pages/BudgetsManagement";
-import Inicio from "./pages/Inicio";
 import NewProject from "@/pages/NewProject";
 
 function Router() {
@@ -31,7 +30,7 @@ function Router() {
   if (!isAuthenticated || error) {
     return (
       <Switch>
-        <Route path="/" component={Landing} />
+        <Route path="/" component={Login} />
         <Route path="/login" component={Login} />
         <Route component={Login} />
       </Switch>
@@ -41,7 +40,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/login" component={Login} />
-      <Route path="/" component={Inicio} />
+      <Route path="/" component={Landing} />
       <Route path="/dashboard" component={Home} />
       <Route path="/projects" component={ProjectsManagement} />
       <Route path="/projects/new" component={NewProject} />
