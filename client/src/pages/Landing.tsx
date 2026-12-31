@@ -41,7 +41,7 @@ export default function Landing() {
 
       {/* SVG com órbitas */}
       <svg
-        className="absolute w-full h-full max-w-4xl max-h-4xl"
+        className="absolute inset-0 m-auto h-[min(94vh,920px)] w-[min(94vw,920px)]"
         viewBox="0 0 800 800"
         xmlns="http://www.w3.org/2000/svg"
       >
