@@ -1,7 +1,8 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, projects, InsertProject, briefings, InsertBriefing, contracts, InsertContract, approvals, InsertApproval, comments, InsertComment, budgets, InsertBudget, Budget } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import * as local from "./localDb";
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -19,6 +20,7 @@ export async function getDb() {
 }
 
 export async function upsertUser(user: InsertUser): Promise<void> {
+  if (ENV.localMode) return local.localUpsertUser(user);
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
   }
@@ -78,6 +80,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 }
 
 export async function getUserByOpenId(openId: string) {
+  if (ENV.localMode) return local.localGetUserByOpenId(openId);
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot get user: database not available");
@@ -86,19 +89,62 @@ export async function getUserByOpenId(openId: string) {
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
+  if (result.length === 0) return undefined;
+  // O hash da senha nunca sai do servidor.
+  const { passwordHash: _ignored, ...user } = result[0];
+  return user;
+}
+
+/** Usuário com hash de senha — só para o login e-mail/senha, nunca expor via API. */
+export async function getUserByEmailWithPassword(email: string) {
+  if (ENV.localMode) return local.localGetUserByEmail(email);
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db
+    .select()
+    .from(users)
+    .where(sql`lower(${users.email}) = lower(${email})`)
+    .limit(1);
   return result.length > 0 ? result[0] : undefined;
+}
+
+/** Cria conta do login e-mail/senha (MySQL em produção, SQLite no modo local). */
+export async function createEmailUser(data: {
+  name: string;
+  email: string;
+  passwordHash: string;
+}) {
+  if (ENV.localMode) return local.localCreateUser(data);
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const email = data.email.toLowerCase();
+  const openId = `email:${email}`;
+  await db.insert(users).values({
+    openId,
+    name: data.name,
+    email,
+    loginMethod: "email",
+    role: "user",
+    passwordHash: data.passwordHash,
+    lastSignedIn: new Date(),
+  });
+  const user = await getUserByOpenId(openId);
+  if (!user) throw new Error("Failed to create user");
+  return user;
 }
 
 /**
  * Projetos queries
  */
 export async function getUserProjects(userId: number) {
+  if (ENV.localMode) return local.localGetUserProjects(userId);
   const db = await getDb();
   if (!db) return [];
   return db.select().from(projects).where(eq(projects.userId, userId)).orderBy(projects.createdAt);
 }
 
 export async function getProjectById(projectId: number) {
+  if (ENV.localMode) return local.localGetProjectById(projectId);
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.select().from(projects).where(eq(projects.id, projectId)).limit(1);
@@ -106,6 +152,7 @@ export async function getProjectById(projectId: number) {
 }
 
 export async function createProject(data: InsertProject) {
+  if (ENV.localMode) return local.localCreateProject(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const result = await db.insert(projects).values(data);
@@ -116,6 +163,7 @@ export async function createProject(data: InsertProject) {
  * Briefings queries
  */
 export async function getProjectBriefing(projectId: number) {
+  if (ENV.localMode) return local.localGetProjectBriefing(projectId);
   const db = await getDb();
   if (!db) return undefined;
   const result = await db.select().from(briefings).where(eq(briefings.projectId, projectId)).limit(1);
@@ -123,6 +171,7 @@ export async function getProjectBriefing(projectId: number) {
 }
 
 export async function createBriefing(data: InsertBriefing) {
+  if (ENV.localMode) return local.localCreateBriefing(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.insert(briefings).values(data);
@@ -132,12 +181,14 @@ export async function createBriefing(data: InsertBriefing) {
  * Contracts queries
  */
 export async function getProjectContracts(projectId: number) {
+  if (ENV.localMode) return local.localGetProjectContracts(projectId);
   const db = await getDb();
   if (!db) return [];
   return db.select().from(contracts).where(eq(contracts.projectId, projectId)).orderBy(contracts.createdAt);
 }
 
 export async function createContract(data: InsertContract) {
+  if (ENV.localMode) return local.localCreateContract(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.insert(contracts).values(data);
@@ -147,12 +198,14 @@ export async function createContract(data: InsertContract) {
  * Approvals queries
  */
 export async function getProjectApprovals(projectId: number) {
+  if (ENV.localMode) return local.localGetProjectApprovals(projectId);
   const db = await getDb();
   if (!db) return [];
   return db.select().from(approvals).where(eq(approvals.projectId, projectId)).orderBy(approvals.createdAt);
 }
 
 export async function createApproval(data: InsertApproval) {
+  if (ENV.localMode) return local.localCreateApproval(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.insert(approvals).values(data);
@@ -162,12 +215,14 @@ export async function createApproval(data: InsertApproval) {
  * Comments queries
  */
 export async function getApprovalComments(approvalId: number) {
+  if (ENV.localMode) return local.localGetApprovalComments(approvalId);
   const db = await getDb();
   if (!db) return [];
   return db.select().from(comments).where(eq(comments.approvalId, approvalId)).orderBy(comments.createdAt);
 }
 
 export async function createComment(data: InsertComment) {
+  if (ENV.localMode) return local.localCreateComment(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.insert(comments).values(data);
@@ -177,12 +232,14 @@ export async function createComment(data: InsertComment) {
  * Budgets queries
  */
 export async function getUserBudgets(userId: number) {
+  if (ENV.localMode) return local.localGetUserBudgets(userId);
   const db = await getDb();
   if (!db) return [];
   return db.select().from(budgets).where(eq(budgets.userId, userId)).orderBy(budgets.createdAt);
 }
 
 export async function getBudgetById(id: number) {
+  if (ENV.localMode) return local.localGetBudgetById(id);
   const db = await getDb();
   if (!db) return null;
   const result = await db.select().from(budgets).where(eq(budgets.id, id)).limit(1);
@@ -190,12 +247,14 @@ export async function getBudgetById(id: number) {
 }
 
 export async function createBudget(data: InsertBudget) {
+  if (ENV.localMode) return local.localCreateBudget(data);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.insert(budgets).values(data);
 }
 
 export async function updateBudgetStatus(id: number, status: string, approvedAt?: Date) {
+  if (ENV.localMode) return local.localUpdateBudgetStatus(id, status, approvedAt);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   const updateData: any = { status, updatedAt: new Date() };
@@ -204,6 +263,7 @@ export async function updateBudgetStatus(id: number, status: string, approvedAt?
 }
 
 export async function finalizeBudget(id: number, projectId: number) {
+  if (ENV.localMode) return local.localFinalizeBudget(id, projectId);
   const db = await getDb();
   if (!db) throw new Error("Database not available");
   return db.update(budgets).set({
