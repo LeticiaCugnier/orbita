@@ -22,6 +22,13 @@
       "when": 1781355128650,
       "tag": "0002_bouncy_morbius",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1798675182150,
+      "tag": "0003_login_email_senha",
+      "breakpoints": true
     }
   ]
 }
