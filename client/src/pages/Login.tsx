@@ -1,9 +1,48 @@
-import { Moon, Sun, Mail, Lock, EyeOff } from "lucide-react";
+import { Moon, Sun, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
+import { useState } from "react";
+import { IS_LOCAL_MODE, getLoginUrl } from "@/const";
 const logo = "/manus-storage/ChatGPTImage17dejun.de2026,10_11_24_4928288f.png";
 import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Login() {
   const { theme, toggleTheme } = useTheme();
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit() {
+    if (!IS_LOCAL_MODE) {
+      window.location.href = getLoginUrl();
+      return;
+    }
+    setError("");
+    setSubmitting(true);
+    try {
+      const res = await fetch(
+        mode === "register" ? "/api/auth/email/register" : "/api/auth/email/login",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ name, email, password }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || "Não foi possível entrar. Tente de novo.");
+        return;
+      }
+      window.location.href = "/";
+    } catch {
+      setError("Não foi possível conectar. O servidor local está rodando?");
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
     <div
@@ -154,17 +193,36 @@ lg:w-full
   `}
         >
           <p className="mb-4 text-lg text-purple-300">
-            Bem-vindo de volta! 👋
+            {mode === "register" ? "Primeiro acesso ✨" : "Bem-vindo de volta! 👋"}
           </p>
 
           <h1 className="mb-4 text-3xl font-bold md:text-4xl lg:text-5xl">
-            Acesse sua conta
+            {mode === "register" ? "Crie sua conta" : "Acesse sua conta"}
           </h1>
 
           <p className="mb-10 text-gray-400">
             Entre para continuar gerenciando sua operação
             de forma inteligente.
           </p>
+
+          {IS_LOCAL_MODE && mode === "register" && (
+            <div
+              className={`
+    mb-5 flex items-center gap-3 rounded-xl px-5 py-4 transition
+    ${theme === "dark" ? "border border-white/10" : "border border-slate-300 bg-white/60"}
+    focus-within:border-cyan-400/60
+  `}
+            >
+              <User size={20} />
+              <input
+                type="text"
+                placeholder="Seu nome"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                className="w-full bg-transparent outline-none"
+              />
+            </div>
+          )}
 
           {/* Email */}
           <div
@@ -182,6 +240,9 @@ lg:w-full
             <input
               type="email"
               placeholder="E-mail"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && handleSubmit()}
               className="w-full bg-transparent outline-none"
             />
           </div>
@@ -205,25 +266,41 @@ lg:w-full
             <Lock size={20} />
 
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder="Senha"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && handleSubmit()}
               className="w-full bg-transparent outline-none"
             />
 
-            <EyeOff size={20} />
+            <button
+              type="button"
+              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+              onClick={() => setShowPassword(v => !v)}
+            >
+              {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
+            </button>
           </div>
 
-          <div className="mb-8 text-right">
-            <a
-              href="#"
-              className="text-cyan-400 hover:text-cyan-300"
-            >
-              Esqueci minha senha
-            </a>
-          </div>
+          {error && (
+            <p className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 px-5 py-3 text-red-300">
+              {error}
+            </p>
+          )}
+
+          {!IS_LOCAL_MODE && (
+            <div className="mb-8 text-right">
+              <a href="#" className="text-cyan-400 hover:text-cyan-300">
+                Esqueci minha senha
+              </a>
+            </div>
+          )}
 
           {/* Login Button */}
           <button
+            onClick={handleSubmit}
+            disabled={submitting}
             className="
               mb-10
               w-full
@@ -239,9 +316,15 @@ lg:w-full
               hover:scale-[1.02]
             "
           >
-            Entrar
+            {submitting
+              ? "Entrando..."
+              : mode === "register"
+                ? "Criar conta e entrar"
+                : "Entrar"}
           </button>
 
+          {!IS_LOCAL_MODE && (
+            <>
           {/* Divider */}
           <div className="mb-8 flex items-center gap-4">
             <div className="h-px flex-1 bg-white/20" />
@@ -265,13 +348,41 @@ lg:w-full
           <button className="mb-10 w-full rounded-xl border border-white/15 py-4">
             Órbita ID (SSO)
           </button>
+            </>
+          )}
 
-          <p className="text-center text-gray-400">
-            Não tem uma conta?{" "}
-            <a href="#" className="text-cyan-400">
-              Fale com um administrador.
-            </a>
-          </p>
+          {IS_LOCAL_MODE ? (
+            <p className="text-center text-gray-400">
+              {mode === "login" ? (
+                <>
+                  Não tem uma conta?{" "}
+                  <button
+                    className="text-cyan-400"
+                    onClick={() => { setMode("register"); setError(""); }}
+                  >
+                    Criar conta
+                  </button>
+                </>
+              ) : (
+                <>
+                  Já tem uma conta?{" "}
+                  <button
+                    className="text-cyan-400"
+                    onClick={() => { setMode("login"); setError(""); }}
+                  >
+                    Entrar
+                  </button>
+                </>
+              )}
+            </p>
+          ) : (
+            <p className="text-center text-gray-400">
+              Não tem uma conta?{" "}
+              <a href="#" className="text-cyan-400">
+                Fale com um administrador.
+              </a>
+            </p>
+          )}
         </div>
       </div>
 
