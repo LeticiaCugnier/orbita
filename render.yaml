@@ -1,0 +1,28 @@
+# Órbita no Render — independente do Manus.
+# Banco: MySQL compatível na nuvem (TiDB Cloud Serverless gratuito) via DATABASE_URL.
+# Login: e-mail/senha próprio (AUTH_MODE=email). Sem valores de segredo aqui:
+# DATABASE_URL e JWT_SECRET são preenchidos no painel do Render.
+services:
+  - type: web
+    name: orbita
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    # Migrações rodam a cada subida (idempotentes) antes de iniciar o servidor.
+    startCommand: npm run db:migrate && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: email
+      # Lido no build do front (Vite): precisa existir antes do build.
+      - key: VITE_AUTH_MODE
+        value: email
+      # PORT é injetado pelo Render; não definir manualmente.
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
