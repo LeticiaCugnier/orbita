@@ -64,12 +64,40 @@ function Router() {
 // - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
 
 
+function DemoBadge() {
+  return (
+    <div
+      aria-label="Demonstração"
+      style={{
+        position: "fixed",
+        top: 12,
+        left: "50%",
+        transform: "translateX(-50%)",
+        zIndex: 9999,
+        background: "#fdeed3",
+        color: "#8a5a12",
+        font: "700 13px/1 Arial, sans-serif",
+        letterSpacing: ".14em",
+        textTransform: "uppercase",
+        padding: "10px 22px",
+        borderRadius: 999,
+        boxShadow: "0 2px 10px rgba(0,0,0,.18)",
+        pointerEvents: "none",
+        whiteSpace: "nowrap",
+      }}
+    >
+      Demonstração
+    </div>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" switchable>
         <TooltipProvider>
           <Toaster />
+          <DemoBadge />
           <Router />
         </TooltipProvider>
       </ThemeProvider>

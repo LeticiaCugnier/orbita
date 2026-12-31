@@ -6,6 +6,7 @@ import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import App from "./App";
 import { getLoginUrl } from "./const";
+import { demoFetch, isDemoMode } from "./lib/demo";
 import "./index.css";
 
 const queryClient = new QueryClient({
@@ -58,6 +59,7 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       fetch(input, init) {
+        if (isDemoMode()) return Promise.resolve(demoFetch(input as RequestInfo));
         return globalThis.fetch(input, {
           ...(init ?? {}),
           credentials: "include",
