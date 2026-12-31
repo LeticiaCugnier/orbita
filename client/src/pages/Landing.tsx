@@ -25,7 +25,7 @@ const iconProps = {
 };
 
 const ITEMS: MenuItem[] = [
-  { id: "dashboard", label: "Dashboard", angle: -90, path: "/", color: "#59E7FF", ring: "outer", speed: 8,
+  { id: "dashboard", label: "Dashboard", angle: -90, path: "/dashboard", color: "#59E7FF", ring: "outer", speed: 8,
     icon: <svg {...iconProps}><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" /></svg> },
   { id: "projects", label: "Gestão de Projetos", angle: 30, path: "/projects", color: "#D76BFF", ring: "outer", speed: 8,
     icon: <svg {...iconProps}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg> },
@@ -70,7 +70,7 @@ const STARS = (() => {
 })();
 
 export default function Landing() {
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [, setLocation] = useLocation();
   const [angles, setAngles] = useState(() => ITEMS.map((i) => i.angle));
   const [hover, setHover] = useState<string | null>(null);
@@ -91,7 +91,7 @@ export default function Landing() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const handleItemClick = (path: string) => { if (isAuthenticated) setLocation(path); };
+  const handleItemClick = (path: string) => { if (isAuthenticated) setLocation(path); else setLocation("/login"); };
   const handleLogin = () => { window.location.href = getLoginUrl(); };
 
   return (
@@ -135,7 +135,6 @@ export default function Landing() {
           <div className="orbit-center">
             <img className="core-logo" src="/icone-orbita.png" alt="Logo do Órbita" />
             <div className="core-over">
-              <span className="tag">{isAuthenticated ? `Bem-vindo, ${user?.name || "Designer"}` : "seu universo de gestão"}</span>
               <button type="button" className="btn-briefing"
                 onClick={() => (isAuthenticated ? setLocation("/briefing") : handleLogin())}>
                 Criar Briefing
@@ -154,7 +153,7 @@ export default function Landing() {
                   transform: `translate(-50%,-50%) scale(${scale.toFixed(3)})`,
                   opacity: isHover ? 1 : 0.58 + 0.42 * depth,
                   zIndex: isHover ? 6 : depth > 0.5 ? 5 : 2,
-                  cursor: isAuthenticated ? "pointer" : "default" }}
+                  cursor: "pointer" }}
                 onClick={() => handleItemClick(item.path)}
                 onPointerEnter={() => setHover(item.id)} onPointerLeave={() => setHover(null)}
                 onFocus={() => setHover(item.id)} onBlur={() => setHover(null)}>
@@ -183,9 +182,9 @@ export default function Landing() {
           -webkit-mask-image:radial-gradient(circle,#000 62%,transparent 72%);mask-image:radial-gradient(circle,#000 62%,transparent 72%);
           animation:coreGlow 5.5s ease-in-out infinite}
         @keyframes coreGlow{0%,100%{filter:drop-shadow(0 0 16px rgba(155,92,255,.38))}50%{filter:drop-shadow(0 0 30px rgba(89,231,255,.42))}}
-        .orbit-center .core-over{position:absolute;left:0;right:0;top:58%;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px}
+        .orbit-center .core-over{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
         .orbit-center .tag{white-space:nowrap;font-size:clamp(10px,2.4vw,12.5px);color:#c7d5e8;text-shadow:0 1px 10px rgba(0,0,0,.9)}
-        .btn-briefing{pointer-events:auto;min-height:40px;padding:8px 18px;border:0;border-radius:999px;background:#FFF2B2;color:#0f0f0f;
+        .btn-briefing{pointer-events:auto;min-height:40px;padding:8px 18px;border:0;border-radius:999px;background:linear-gradient(120deg,#8EE8CB,#59E7FF 48%,#9B5CFF);color:#071018;
           font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)}
         .node{position:absolute;width:clamp(104px,24%,140px);border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;padding:0;text-align:center;-webkit-tap-highlight-color:transparent}
         .node .orb{position:relative;flex:none;width:clamp(74px,11vw,96px);height:clamp(74px,11vw,96px);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
@@ -202,7 +201,7 @@ export default function Landing() {
           background:rgba(7,12,20,.7);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--c) 48%,transparent);box-shadow:0 9px 22px rgba(0,0,0,.38)}
         .node:hover .orb,.node:focus-visible .orb{border-color:var(--c);box-shadow:inset -15px -19px 30px rgba(0,0,0,.42),0 22px 44px rgba(0,0,0,.55),0 0 52px color-mix(in srgb,var(--c) 62%,transparent)}
         .node:focus-visible{outline:none}
-        @media (max-width:560px){.orbit-wrap{aspect-ratio:1/1.05}.orbit-center{width:45%}.orbit-center .core-over{top:56%;gap:5px}
+        @media (max-width:560px){.orbit-wrap{aspect-ratio:1/1.05}.orbit-center{width:45%}.orbit-center .core-over{top:50%}
           .orbit-center .tag{font-size:10px}.btn-briefing{min-height:38px;padding:6px 12px;font-size:11px}}
         @media (prefers-reduced-motion:reduce){.orbit-stars i,.orbit-center .core-logo{animation:none}}
       `}</style>

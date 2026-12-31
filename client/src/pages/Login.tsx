@@ -1,6 +1,6 @@
 import { Moon, Sun, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useState } from "react";
-import { IS_LOCAL_MODE, getLoginUrl } from "@/const";
+import { enterDemoMode } from "@/lib/demo";
 const logo = "/logo-orbita.png";
 import { useTheme } from "@/contexts/ThemeContext";
 
@@ -14,34 +14,17 @@ export default function Login() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  async function handleSubmit() {
-    if (!IS_LOCAL_MODE) {
-      window.location.href = getLoginUrl();
+  function handleSubmit() {
+    // Demonstração: qualquer e-mail e senha preenchidos entram.
+    // Nada é enviado ao servidor nem fica salvo.
+    if (!email.trim() || !password) {
+      setError("Preencha um e-mail e uma senha para entrar na demonstração.");
       return;
     }
     setError("");
     setSubmitting(true);
-    try {
-      const res = await fetch(
-        mode === "register" ? "/api/auth/email/register" : "/api/auth/email/login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({ name, email, password }),
-        }
-      );
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(data.error || "Não foi possível entrar. Tente de novo.");
-        return;
-      }
-      window.location.href = "/";
-    } catch {
-      setError("Não foi possível conectar. O servidor local está rodando?");
-    } finally {
-      setSubmitting(false);
-    }
+    enterDemoMode();
+    window.location.href = "/";
   }
 
   return (
@@ -201,11 +184,10 @@ lg:w-full
           </h1>
 
           <p className="mb-10 text-gray-400">
-            Entre para continuar gerenciando sua operação
-            de forma inteligente.
+            Coloque qualquer e-mail e senha para entrar. É demonstração: nada fica salvo.
           </p>
 
-          {IS_LOCAL_MODE && mode === "register" && (
+          {mode === "register" && (
             <div
               className={`
     mb-5 flex items-center gap-3 rounded-xl px-5 py-4 transition
@@ -289,13 +271,7 @@ lg:w-full
             </p>
           )}
 
-          {!IS_LOCAL_MODE && (
-            <div className="mb-8 text-right">
-              <a href="#" className="text-cyan-400 hover:text-cyan-300">
-                Esqueci minha senha
-              </a>
-            </div>
-          )}
+
 
           {/* Login Button */}
           <button
@@ -323,35 +299,8 @@ lg:w-full
                 : "Entrar"}
           </button>
 
-          {!IS_LOCAL_MODE && (
-            <>
-          {/* Divider */}
-          <div className="mb-8 flex items-center gap-4">
-            <div className="h-px flex-1 bg-white/20" />
-            <span className="text-gray-400">
-              ou continue com
-            </span>
-            <div className="h-px flex-1 bg-white/20" />
-          </div>
 
-          {/* Social */}
-          <div className="mb-5 grid grid-cols-2 gap-4">
-            <button className="rounded-xl border border-white/15 py-4">
-              Google
-            </button>
-
-            <button className="rounded-xl border border-white/15 py-4">
-              Microsoft
-            </button>
-          </div>
-
-          <button className="mb-10 w-full rounded-xl border border-white/15 py-4">
-            Órbita ID (SSO)
-          </button>
-            </>
-          )}
-
-          {IS_LOCAL_MODE ? (
+          {true ? (
             <p className="text-center text-gray-400">
               {mode === "login" ? (
                 <>
