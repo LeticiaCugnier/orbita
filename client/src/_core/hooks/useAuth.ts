@@ -1,24 +1,38 @@
-import { getLoginUrl } from "@/const";
 import { trpc } from "@/lib/trpc";
-import { TRPCClientError } from "@trpc/client";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback } from "react";
 
 type UseAuthOptions = {
   redirectOnUnauthenticated?: boolean;
   redirectPath?: string;
 };
 
-export function useAuth() {
+export function useAuth(_options?: UseAuthOptions) {
+  const utils = trpc.useUtils();
+  const meQuery = trpc.auth.me.useQuery(undefined, {
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const logoutMutation = trpc.auth.logout.useMutation();
+
+  const refresh = useCallback(async () => {
+    await utils.auth.me.invalidate();
+  }, [utils]);
+
+  const logout = useCallback(async () => {
+    try {
+      await logoutMutation.mutateAsync();
+    } finally {
+      await utils.auth.me.invalidate();
+      window.location.href = "/login";
+    }
+  }, [logoutMutation, utils]);
+
   return {
-    user: {
-      id: 1,
-      name: "Administrador",
-      email: "admin@orbita.local",
-    },
-    loading: false,
-    error: null,
-    isAuthenticated: true,
-    refresh: async () => {},
-    logout: async () => {},
+    user: meQuery.data ?? null,
+    loading: meQuery.isLoading,
+    error: meQuery.error ?? null,
+    isAuthenticated: Boolean(meQuery.data),
+    refresh,
+    logout,
   };
 }
