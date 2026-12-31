@@ -1,16 +1,36 @@
 import { eq, sql } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import { InsertUser, users, projects, InsertProject, briefings, InsertBriefing, contracts, InsertContract, approvals, InsertApproval, comments, InsertComment, budgets, InsertBudget, Budget } from "../drizzle/schema";
 import { ENV } from './_core/env';
 import * as local from "./localDb";
 
-let _db: ReturnType<typeof drizzle> | null = null;
+let _db: MySql2Database | null = null;
+
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
+
+// TiDB Cloud (e MySQL remoto em geral) exige TLS e recusa conexão sem SSL
+// ("Connections using insecure transport are prohibited"). A DATABASE_URL
+// não traz parâmetro SSL, então ligamos o SSL aqui para host remoto,
+// igual à migração em drizzle.config.ts. Host local segue sem SSL.
+function createPool(connectionString: string) {
+  let ssl: { rejectUnauthorized: boolean } | undefined;
+  try {
+    const url = new URL(connectionString);
+    if (!LOCAL_HOSTS.has(url.hostname) && !url.searchParams.has("ssl")) {
+      ssl = { rejectUnauthorized: true };
+    }
+  } catch {
+    // URL inválida: deixa o mysql2 reportar o erro como antes.
+  }
+  return mysql.createPool({ uri: connectionString, ...(ssl ? { ssl } : {}) });
+}
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _db = drizzle(createPool(process.env.DATABASE_URL));
     } catch (error) {
       console.warn("[Database] Failed to connect:", error);
       _db = null;
