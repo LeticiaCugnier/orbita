@@ -17,8 +17,7 @@ import Inicio from "./pages/Inicio";
 import NewProject from "@/pages/NewProject";
 
 function Router() {
-  const isAuthenticated = true;
-  const loading = false;
+  const { isAuthenticated, loading } = useAuth();
   const error = null;
 
   if (loading) {
@@ -41,6 +40,7 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/login" component={Login} />
       <Route path="/" component={Inicio} />
       <Route path="/dashboard" component={Home} />
       <Route path="/projects" component={ProjectsManagement} />
