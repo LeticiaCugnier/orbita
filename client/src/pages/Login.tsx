@@ -1,7 +1,7 @@
 import { Moon, Sun, Mail, Lock, Eye, EyeOff, User } from "lucide-react";
 import { useState } from "react";
 import { IS_LOCAL_MODE, getLoginUrl } from "@/const";
-const logo = "/logo-orbita.webp";
+const logo = "/logo-orbita.png";
 import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Login() {
@@ -133,7 +133,7 @@ export default function Login() {
             className="
 w-[70%]
 max-w-[650px]
-object-contain
+object-contain mix-blend-screen
 sm:w-[60%]
 lg:w-full
 "

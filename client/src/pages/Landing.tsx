@@ -133,7 +133,7 @@ export default function Landing() {
           </svg>
 
           <div className="orbit-center">
-            <img className="core-logo" src="/logo-orbita.webp" alt="Logo do Órbita" />
+            <img className="core-logo" src="/icone-orbita.png" alt="Logo do Órbita" />
             <div className="core-over">
               <span className="tag">{isAuthenticated ? `Bem-vindo, ${user?.name || "Designer"}` : "seu universo de gestão"}</span>
               <button type="button" className="btn-briefing"
@@ -179,7 +179,7 @@ export default function Landing() {
         .orbit-scene{position:absolute;inset:0;transform-style:preserve-3d}
         .orbit-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
         .orbit-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(37%,300px);aspect-ratio:1;text-align:center;z-index:3;pointer-events:none}
-        .orbit-center .core-logo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;
+        .orbit-center .core-logo{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;border-radius:50%;mix-blend-mode:screen;
           -webkit-mask-image:radial-gradient(circle,#000 62%,transparent 72%);mask-image:radial-gradient(circle,#000 62%,transparent 72%);
           animation:coreGlow 5.5s ease-in-out infinite}
         @keyframes coreGlow{0%,100%{filter:drop-shadow(0 0 16px rgba(155,92,255,.38))}50%{filter:drop-shadow(0 0 30px rgba(89,231,255,.42))}}
