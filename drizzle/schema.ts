@@ -11,18 +11,24 @@ export const users = mysqlTable("users", {
    * Use this for relations between tables.
    */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  /**
+   * Identificador único do usuário: openId do Manus OAuth ou
+   * "email:<e-mail>" no login próprio e-mail/senha.
+   */
+  openId: varchar("openId", { length: 255 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
+  /** Hash scrypt da senha (login e-mail/senha). Nulo para usuários Manus. Nunca sai do servidor. */
+  passwordHash: varchar("passwordHash", { length: 255 }),
   role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 });
 
-export type User = typeof users.$inferSelect;
+/** Usuário público: sem o hash de senha, que nunca sai do servidor. */
+export type User = Omit<typeof users.$inferSelect, "passwordHash">;
 export type InsertUser = typeof users.$inferInsert;
 
 // TODO: Add your tables here
